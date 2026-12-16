@@ -48,8 +48,16 @@ jobs:
         run: |
           git config user.name "olx-watcher-bot"
           git config user.email "olx-watcher-bot@users.noreply.github.com"
-          git add seen_ads.db || exit 0
-          git diff --cached --quiet && exit 0
-          git commit -m "Update seen ads [skip ci]"
-          git pull --rebase --quiet || true
-          git push
+          [ -f seen_ads.db ] || exit 0
+          cp seen_ads.db /tmp/seen_ads.db
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/seen_ads.db seen_ads.db
+            git add seen_ads.db
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Update seen ads [skip ci]"
+            git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
