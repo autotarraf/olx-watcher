@@ -1,6 +1,3 @@
-
-Olx cars watcher
- · PY
 """
 OLX Lebanon car watcher.
  
